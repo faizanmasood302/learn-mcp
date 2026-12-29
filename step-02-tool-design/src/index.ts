@@ -1,9 +1,10 @@
 import { createMcpHandler } from "agents/mcp/server";
+import { env } from "cloudflare:workers";
 import { buildServer } from "./server";
 
 // Created once, when the Worker starts. It holds no request data: for every
 // request it calls the factory, which builds a fresh McpServer.
-const mcpHandler = createMcpHandler(() => buildServer(), { route: "/mcp" });
+const mcpHandler = createMcpHandler(() => buildServer(env.NOTES), { route: "/mcp" });
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
