@@ -122,18 +122,43 @@ describe("step 02 notes server", () => {
     expect((await callTool("get_note", { id })).result.isError).toBe(true);
   });
 
+  // Each message must say what to do next, because the model reads it and tries again.
   it.each([
-    ["create_note", { body: "No title" }],
-    ["create_note", { title: "   ", body: "Blank title" }],
-    ["create_note", { title: "x".repeat(121), body: "Title too long" }],
-    ["create_note", { title: "Too long", body: "x".repeat(5001) }],
-    ["create_note", { title: "Bad tag", body: "Text", tag: "urgent" }],
-    ["get_note", { id: "Call Lira" }],
-    ["list_notes", { limit: 500 }],
-  ])("rejects bad input to %s: %j", async (name, args) => {
+    ["get_note", { id: "Call Lira" }, "id: must be a note ID such as note_1a2b3c4d5e6f"],
+    ["get_note", {}, "Use list_notes to find it"],
+    ["delete_note", { id: "Call Lira" }, "Use list_notes to find it"],
+    ["create_note", { body: "No title" }, "title: is required"],
+    ["create_note", { title: "   ", body: "Blank title" }, "title: is required"],
+    ["create_note", { title: "x".repeat(121), body: "Text" }, "1 to 120 characters"],
+    ["create_note", { title: "Too long", body: "x".repeat(5001) }, "Split a longer text into several notes"],
+    ["create_note", { title: "Bad tag", body: "Text", tag: "urgent" }, "customer, supplier, stock, task, general"],
+    ["list_notes", { limit: 500 }, "limit: must be a whole number from 1 to 50"],
+    ["list_notes", { search: "Lira" }, "search"],
+  ])("explains bad input to %s: %j", async (name, args, message) => {
     const reply = await callTool(name, args);
-    // The SDK reports invalid input either as a JSON-RPC error or as a tool error result.
-    expect(reply.error ?? reply.result?.isError).toBeTruthy();
+    expect(reply.result.isError).toBe(true);
+    expect(reply.result.content[0].text).toContain(message);
     expect((await list()).total).toBe(0);
+  });
+
+  it("says how to recover when a note doesn't exist", async () => {
+    const id = "note_000000000000";
+    const read = await callTool("get_note", { id });
+    expect(read.result.isError).toBe(true);
+    expect(read.result.content[0].text).toContain("Use list_notes to find the right ID");
+    const removed = await callTool("delete_note", { id });
+    expect(removed.result.isError).toBe(true);
+    expect(removed.result.content[0].text).toContain("Nothing was deleted");
+  });
+
+  it("survives a damaged entry in KV without leaking technical details", async () => {
+    await create({ title: "Good", body: "Fine." });
+    await env.NOTES.put("note:note_aaaaaaaaaaaa", "{broken");
+    expect((await list()).notes.map((note) => note.title)).toEqual(["Good"]);
+
+    const reply = await callTool("get_note", { id: "note_aaaaaaaaaaaa" });
+    expect(reply.result.isError).toBe(true);
+    expect(reply.result.content[0].text).toContain("The notes storage had a problem");
+    expect(reply.result.content[0].text).not.toContain("JSON");
   });
 });

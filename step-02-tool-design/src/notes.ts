@@ -48,8 +48,10 @@ export async function listNotes(kv: KVNamespace, tag?: NoteTag): Promise<NoteSum
   do {
     const page = await kv.list({ prefix: PREFIX, cursor });
     for (const key of page.keys) {
-      const note = noteSummarySchema.parse(key.metadata);
-      if (!tag || note.tag === tag) notes.push(note);
+      // Skip an entry this server didn't write (added by hand in the dashboard, say),
+      // so that one bad entry can't break the whole list.
+      const note = noteSummarySchema.safeParse(key.metadata);
+      if (note.success && (!tag || note.data.tag === tag)) notes.push(note.data);
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
