@@ -42,6 +42,6 @@ The handler is created once when the Worker starts and holds no request data. If
 
 ## Reflection
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: in this step i have introduced with MCP in a depth how mcp workd the client llm and server
+- What was hard, and how I got past it: the hardest part was to understand the MCP server internal process and other jargons like wrangler, inspector,workers, some errors during testing but pass them easily.
+- What I will learn next on my own: in next step i will learn how to design tools that are easy to understandable for the model
