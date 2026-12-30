@@ -1,6 +1,7 @@
 # Step 01 notes
 
-**Live MCP URL:** _not deployed yet. After `npm run deploy`, paste `https://learn-mcp-step-01.mfaizan.workers.dev/mcp` here._
+**Live MCP URL:** https://learn-mcp-step-01.mfaizan.workers.dev/mcp
+**Hours:** total 6
 
 ## What is here
 
@@ -41,8 +42,6 @@ The handler is created once when the Worker starts and holds no request data. If
 
 ## Reflection
 
-_(Write these three lines yourself.)_
-
-What I learned: the main thing this step taught you, for example how a remote MCP server works on Workers or why the server is built fresh for every request.
-What was hard and how I got past it: a real snag and how you solved it. The Inspector's server list, or the "Method not allowed" error on the live URL, would both fit.
-What I will learn next on my own: one thing you'll explore yourself, such as reading the MCP spec's Tools page or comparing the protocol's legacy and modern eras.
+- What I learned: in this step i have introduced with MCP in a depth how mcp workd the client llm and server
+- What was hard, and how I got past it: the hardest part was to understand the MCP server internal process and other jargons like wrangler, inspector,workers, some errors during testing but pass them easily.
+- What I will learn next on my own: in next step i will learn how to design tools that are easy to understandable for the model
