@@ -1,6 +1,6 @@
 # Step 01 notes
 
-**Live MCP URL:** _not deployed yet. After `npm run deploy`, paste `https://learn-mcp-step-01.<your-subdomain>.workers.dev/mcp` here._
+**Live MCP URL:** _not deployed yet. After `npm run deploy`, paste `https://learn-mcp-step-01.mfaizan.workers.dev/mcp` here._
 
 ## What is here
 
